@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const $bookList = document.getElementById('bookList');
     let currentBooks = [];
+    let targetBook = null;
     let currentQuery = '';
 
     // 초기 상태 셋팅
@@ -196,7 +197,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="book-publisher">출판사: ${book.publisher || book.pub || '정보 없음'}</p>
             <p class="book-callno"> ${book.callNo || book.call_no || '기호 없음'}</p>
             </div>
+            <button type="button" class="card-camera-btn" aria-label="카메라로 찾기">
+                <svg viewBox="0 0 24 24">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span>카메라로 찾기</span>
+            </button>
         `;
+            card.querySelector('.card-camera-btn').addEventListener('click', () => {
+                targetBook = {
+                    title: book.title || '',
+                    author: book.author || '',
+                    callNo: book.callNo || book.call_no || ''
+                };
+                openCameraFullscreen();
+            });
+
             $bookList.appendChild(card);
         });
     }
@@ -266,7 +283,10 @@ document.addEventListener('DOMContentLoaded', () => {
         stopCamera();
     }
 
-    $startCameraBtn.addEventListener('click', openCameraFullscreen);
+    $startCameraBtn.addEventListener('click', () => {
+        targetBook = null;
+        openCameraFullscreen();
+    });
     $closeCameraBtn.addEventListener('click', closeCameraFullscreen);
     $retryBtn.addEventListener('click', connectCamera);
 
@@ -316,6 +336,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const formData = new FormData();
             formData.append('file', blob, 'scan_image.jpg');
+            if (targetBook) {
+                formData.append('target_title', targetBook.title);
+                formData.append('target_author', targetBook.author);
+                formData.append('target_call_no', targetBook.callNo);
+            }
+
 
             const apiResponse = await fetch(`${API_BASE_URL}/api/scan`, { method: 'POST', body: formData });
 
@@ -335,6 +361,20 @@ document.addEventListener('DOMContentLoaded', () => {
             $searchResultMessage.textContent = '스캔 처리 중 오류가 발생했습니다.';
         }
     }
+    // 하단바 안내 팝업
+    document.querySelectorAll('[data-dialog]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.dialog).showModal();
+        });
+    });
+
+    document.querySelectorAll('.info-dialog').forEach(dialog => {
+        dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) dialog.close(); // 바깥 영역 클릭 시 닫기
+        });
+    });
+
 });
 
 

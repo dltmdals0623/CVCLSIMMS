@@ -10,12 +10,22 @@
 </head>
 
 <body>
-    <button id="settingsBtn" class="top-right-btn" aria-label="설정">
-        <svg viewBox="0 0 24 24">
-            <path
-                d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
-        </svg>
-    </button>
+    <header class="top-bar">
+        <img src="logo.svg" alt="로고" class="top-bar-logo">
+
+        <button id="settingsBtn" class="top-right-btn" aria-label="설정">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+
+            <!-- <svg viewBox="0 0 24 24">
+                <path
+                    d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+            </svg> -->
+        </button>
+    </header>
 
     <main>
         <section id="searchPage" class="page active">
@@ -67,7 +77,7 @@
                             <path
                                 d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 0 0-5 5 5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0-5-5zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />
                         </svg>
-                        <span>이미지(카메라)로 검색하기</span>
+                        <span>카메라로 찾기</span>
                     </button>
                     <p id="searchResultMessage" class="search-result-text"></p>
                 </div>
@@ -86,6 +96,54 @@
             </article>
         </section>
     </main>
+
+    <footer class="site-footer">
+        <nav class="footer-links" aria-label="바로가기">
+            <a href="https://school.gyo6.net/dogaehs/main.do?sysId=dogaehs" target="_blank" rel="noopener">도개고등학교</a>
+            <a href="#" target="_blank" rel="noopener">코드랩</a>
+            <a href="https://github.com/dltmdals0623/CVCLSIMMS" target="_blank" rel="noopener">GitHub</a>
+            <button type="button" class="footer-link-btn" data-dialog="guideDialog">이용 안내</button>
+            <button type="button" class="footer-link-btn" data-dialog="privacyDialog">개인정보 처리 안내</button>
+            <a href="https://www.instagram.com/1_2_lsm/" target="_blank" rel="noopener">문의/오류 신고</a>
+        </nav>
+
+
+        <ul class="footer-members">
+            <li>김지한</li>
+            <li>박경찬</li>
+            <li>손영준</li>
+            <li>이승민 </li>
+        </ul>
+
+        <p class="footer-copy">© 2026 도개고등학교 · 도서 인식 스마트 앱</p>
+    </footer>
+
+
+    <dialog id="guideDialog" class="info-dialog">
+        <h2>이용 안내</h2>
+        <ul>
+            <li>검색창에 도서명, 저자명, 출판사를 입력하고 검색합니다.</li>
+            <li>분류와 정렬 기준을 바꿔 결과를 좁힐 수 있습니다.</li>
+            <li>"카메라로 찾기"를 누르면 촬영 화면이 열립니다. 찾으려는 책의 책등이나 표지가 잘 보이게 찍어 주세요.</li>
+            <li>밝은 곳에서 흔들리지 않게 촬영하면 인식이 더 잘 됩니다.</li>
+            <li>인식이 틀렸다면 하단의 "문의/오류 신고"로 알려 주세요.</li>
+        </ul>
+        <button type="button" class="dialog-close">닫기</button>
+    </dialog>
+
+    <dialog id="privacyDialog" class="info-dialog">
+        <h2>개인정보 처리 안내</h2>
+        <ul>
+            <li>카메라로 찾기를 사용하면 촬영한 이미지가 도서 인식(YOLO, OCR)을 위해 서버로 전송됩니다.</li>
+            <li>촬영 이미지는 도서 인식 목적으로만 사용하며, 인식이 끝난 뒤 [저장하지 않습니다 / ○일 보관 후 삭제합니다].</li>
+            <li>이름, 연락처 등 개인 식별 정보는 수집하지 않습니다.</li>
+            <li>카메라 권한은 브라우저 설정에서 언제든 해제할 수 있습니다.</li>
+            <li>사람의 얼굴 등이 나오지 않도록 책만 촬영해 주세요.</li>
+        </ul>
+        <button type="button" class="dialog-close">닫기</button>
+    </dialog>
+
+
 
     <div id="cameraPage" class="fullscreen-camera">
         <button id="closeCameraBtn" class="close-btn">✕</button>
