@@ -144,7 +144,7 @@ cd CVCLSIMMS
 
 pip install -r app/requirements.txt
 
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+uvicorn app.main:app --reload --port 8000
 ```
 
 서버를 실행하면 `app/main.py`가 `public/` 폴더를 함께 서빙하므로, 별도 프론트엔드 서버 없이 `http://localhost:8000` 접속만으로 웹 화면과 API를 동시에 확인할 수 있습니다.
@@ -182,7 +182,7 @@ firebase deploy --only hosting
 | 시기 | 목표 |
 | --- | --- |
 | 7월 | 캐싱 및 청구기호 매칭 로직 개발 완료 |
-| 8월 | 프론트엔드-백엔드 모듈 간 통신 통합, 인식 실패 시 예외 처리 구현 |  
+| 8월 | 프론트엔드-백엔드 모듈 간 통신 통합, 인식 실패 시 예외 처리 구현 |
 | 9월 | 교내 도서관 실제 환경 1차 현장 테스트, 다양한 조명·각도에서 인식률 및 지연 시간 측정 및 1차 최적화 |
 | 10월 | 수집 데이터 기반 YOLO 모델 파인튜닝, 원근 보정 기술 탐구를 통한 성능·정확도 고도화 |
 

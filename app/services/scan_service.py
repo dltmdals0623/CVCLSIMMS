@@ -111,14 +111,12 @@ def process_scan(
         }
         return _response(True, book_info, url, f"'{target['title']}' 책을 찾았습니다.")
 
-    return _response(
-        False, None, url,
-        f"확신하기 어렵습니다. 노란 윤곽선이 가장 비슷한 후보입니다. (유사도 {best_total:.0f}점)",
-    )
+    # 확실하지 않을 때는 안내 문구 없이 가장 비슷한 후보를 하이라이트한 사진만 반환
+    return _response(False, None, url, None)
 
 
 # ── 내부 함수 ────────────────────────────────────────────────
-def _response(found: bool, book_info: Optional[dict], image_url: Optional[str], message: str) -> dict:
+def _response(found: bool, book_info: Optional[dict], image_url: Optional[str], message: Optional[str]) -> dict:
     return {"found": found, "book_info": book_info, "image_url": image_url, "message": message}
 
 
