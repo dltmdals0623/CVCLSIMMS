@@ -96,6 +96,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const oldImage = document.getElementById('scanResultImage');
+        if (oldImage) oldImage.remove();
+
         $searchResultMessage.textContent = '검색 중입니다...';
         $bookList.innerHTML = '';
 
@@ -110,8 +113,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (data.total_count > 0) {
                 $searchResultMessage.textContent = `총 ${data.total_count}권의 도서가 검색되었습니다.`;
-                currentBooks = data.books; // 신규 데이터를 메모리에 저장
-                renderBooks();             // 저장된 데이터를 기준으로 렌더링
+
+                // API 검색 순서(정확도)를 보존하기 위해 originalIndex를 부여합니다.
+                currentBooks = data.books.map((book, index) => ({
+                    ...book,
+                    originalIndex: index
+                }));
+
+                renderBooks();
             } else {
                 currentBooks = [];
                 $searchResultMessage.textContent = '검색 결과가 없습니다.';
@@ -119,20 +128,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error('검색 오류:', error);
             $searchResultMessage.textContent = '검색 중 오류가 발생했습니다.';
-        }
-        if (data.total_count > 0) {
-            $searchResultMessage.textContent = `총 ${data.total_count}권의 도서가 검색되었습니다.`;
-
-            // API 검색 순서(정확도)를 보존하기 위해 originalIndex를 부여합니다.
-            currentBooks = data.books.map((book, index) => ({
-                ...book,
-                originalIndex: index
-            }));
-
-            renderBooks();
-        } else {
-            currentBooks = [];
-            $searchResultMessage.textContent = '검색 결과가 없습니다.';
         }
     }
 
@@ -209,7 +204,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 targetBook = {
                     title: book.title || '',
                     author: book.author || '',
-                    callNo: book.callNo || book.call_no || ''
+                    publisher: book.publisher || book.pub || '',
+                    callNo: book.callNo || book.call_no || '',
+                    regNo: book.regNo || book.reg_no || ''
                 };
                 openCameraFullscreen();
             });
@@ -217,12 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
             $bookList.appendChild(card);
         });
     }
-
-
-
-
-
-
 
     // --------------------------------------------------------
     // 6. 카메라 제어 (비율 및 해상도 최적화)
@@ -328,39 +319,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $captureBtn.addEventListener('click', handleCapture);
 
+    function showScanResult(message, imageUrl) {
+        $searchResultMessage.textContent = message;
+        const old = document.getElementById('scanResultImage');
+        if (old) old.remove();
+        if (imageUrl) {
+            const img = document.createElement('img');
+            img.id = 'scanResultImage';
+            img.src = `${API_BASE_URL}${imageUrl}`;
+            img.alt = '스캔 결과';
+            img.style.cssText = 'display:block;max-width:100%;margin-top:12px;border-radius:8px;';
+            $searchResultMessage.after(img);
+        }
+    }
+
     async function uploadScannedImage(dataUrl) {
-        $searchResultMessage.textContent = '이미지를 분석하는 중입니다...';
+        showScanResult('이미지를 분석하는 중입니다...', null);
         try {
             const response = await fetch(dataUrl);
             const blob = await response.blob();
 
             const formData = new FormData();
             formData.append('file', blob, 'scan_image.jpg');
+
             if (targetBook) {
-                formData.append('target_title', targetBook.title);
-                formData.append('target_author', targetBook.author);
-                formData.append('target_call_no', targetBook.callNo);
+                formData.append('title', targetBook.title);
+                formData.append('author', targetBook.author);
+                formData.append('publisher', targetBook.publisher);
+                formData.append('call_no', targetBook.callNo);
+                formData.append('reg_no', targetBook.regNo);
             }
 
-
             const apiResponse = await fetch(`${API_BASE_URL}/api/scan`, { method: 'POST', body: formData });
-
             if (!apiResponse.ok) throw new Error(`서버 응답 오류: ${apiResponse.status}`);
 
             const data = await apiResponse.json();
             console.log('스캔 결과:', data);
 
             if (data.found && data.book_info) {
-                $searchResultMessage.textContent = `찾은 도서: ${data.book_info.title} (${data.book_info.author || '저자 미상'})`;
+                showScanResult(`찾은 도서: ${data.book_info.title} (${data.book_info.author || '저자 미상'})`, data.image_url);
             } else {
-                $searchResultMessage.textContent = data.message || '이미지에서 도서를 인식하지 못했습니다.';
+                showScanResult(data.message || '이미지에서 도서를 인식하지 못했습니다.', data.image_url);
             }
-
         } catch (error) {
             console.error('이미지 업로드/분석 오류:', error);
-            $searchResultMessage.textContent = '스캔 처리 중 오류가 발생했습니다.';
+            showScanResult('스캔 처리 중 오류가 발생했습니다.', null);
         }
     }
+
     // 하단바 안내 팝업
     document.querySelectorAll('[data-dialog]').forEach(btn => {
         btn.addEventListener('click', () => {

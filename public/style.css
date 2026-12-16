@@ -52,7 +52,7 @@ body {
 .top-bar-logo {
     height: 3rem;
     width: auto;
-    margin-left: 1rem;
+    margin-left: 0.5rem;
     flex-shrink: 0;
     display: block;
 }
