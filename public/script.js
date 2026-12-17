@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $cameraPage.style.display = 'none';
     $imageSearchContainer.style.display = 'block'; // 이미지 검색 영역 보이기
 
-    const API_BASE_URL = 'http://localhost:8000';
+    const API_BASE_URL = window.location.origin;
 
     // --------------------------------------------------------
     // 2. 화면 전환 이벤트
