@@ -984,6 +984,12 @@ button.action-btn:active {
     cursor: zoom-in;
 }
 
+.scan-skeleton.portrait,
+.scan-result-image.portrait {
+    aspect-ratio: 3 / 4;
+    max-width: 18rem;
+}
+
 .zoom-modal {
     display: none;
     position: fixed;

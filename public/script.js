@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentQuery = '';
     let imageCapture = null;
     let capturing = false;
+    let scanPortrait = false;
 
     // 기능 감지: Chrome(안드로이드/데스크톱)은 true, iOS Safari는 false
     const CAN_TAKE_PHOTO = typeof window.ImageCapture === 'function'
@@ -427,6 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
             context.drawImage($video, sx, sy, sw, sh, 0, 0, sw, sh);
             if (bitmap) bitmap.close();
 
+            scanPortrait = $canvas.height > $canvas.width;
             pendingDataUrl = $canvas.toDataURL('image/jpeg', 0.95);
             $photo.src = pendingDataUrl;
 
@@ -565,11 +567,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const sk = document.createElement('div');
             sk.id = 'scanSkeleton';
             sk.className = 'skeleton scan-skeleton';
+            applyScanShape(sk);
             $searchResultMessage.before(sk);
         } else if (imageUrl) {
             const img = document.createElement('img');
             img.id = 'scanResultImage';
             img.className = 'scan-result-image';
+            applyScanShape(img);
             img.src = `${API_BASE_URL}${imageUrl}`;
             img.alt = '스캔 결과';
             img.addEventListener('click', () => openZoomModal(img.src));
@@ -577,8 +581,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+
+    function getImageSize(src) {
+        return new Promise((resolve) => {
+            const im = new Image();
+            im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
+            im.onerror = () => resolve({ w: 4, h: 3 });
+            im.src = src;
+        });
+    }
+
+    function applyScanShape(el) {
+        el.style.aspectRatio = scanPortrait ? '3 / 4' : '4 / 3';
+        if (scanPortrait) el.style.maxWidth = '18rem';
+    }
+
+
     async function uploadScannedImage(dataUrl) {
+        const size = await getImageSize(dataUrl);
+        scanPortrait = size.h > size.w;
         showScanResult('이미지를 분석하는 중입니다...', null, true);
+
         try {
             const response = await fetch(dataUrl);
             const blob = await response.blob();
