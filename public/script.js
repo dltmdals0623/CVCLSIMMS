@@ -192,14 +192,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="book-publisher">출판사: ${book.publisher || book.pub || '정보 없음'}</p>
             <p class="book-callno"> ${book.callNo || book.call_no || '기호 없음'}</p>
             </div>
-            <button type="button" class="card-camera-btn" aria-label="카메라로 찾기">
-                <svg viewBox="0 0 24 24">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                </svg>
-                <span>카메라로 찾기</span>
-            </button>
+            <div class="card-actions">
+                <button type="button" class="card-locate-btn" aria-label="서가 위치 찾기">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <span>서가 위치</span>
+                </button>
+                <button type="button" class="card-camera-btn" aria-label="카메라로 찾기">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <span>카메라로 찾기</span>
+                </button>
+            </div>
         `;
+
+            card.querySelector('.card-locate-btn').addEventListener('click', () => {
+                openShelfModal(book.callNo || book.call_no || '');
+            });
+
             card.querySelector('.card-camera-btn').addEventListener('click', () => {
                 targetBook = {
                     title: book.title || '',
@@ -227,26 +241,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function connectCamera() {
         stopCamera();
-        const isPortrait = window.innerHeight > window.innerWidth;
-        let longSideRatio = isPortrait ? window.innerHeight / window.innerWidth : window.innerWidth / window.innerHeight;
-
-        const MAX_RATIO = 16 / 9;
-        if (longSideRatio > MAX_RATIO) longSideRatio = MAX_RATIO;
-
-        const targetAspectRatio = isPortrait ? (1 / longSideRatio) : longSideRatio;
-        const baseShortSide = 1080;
-        const baseLongSide = Math.round(baseShortSide * longSideRatio);
-
-        const targetWidth = isPortrait ? baseShortSide : baseLongSide;
-        const targetHeight = isPortrait ? baseLongSide : baseShortSide;
 
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: {
                     facingMode: { ideal: 'environment' },
-                    width: { ideal: targetWidth },
-                    height: { ideal: targetHeight },
-                    aspectRatio: { ideal: targetAspectRatio }
+                    width: { ideal: 4320 },
+                    height: { ideal: 3240 },
+                    aspectRatio: { exact: 4 / 3 }
                 },
                 audio: false,
             });
@@ -261,8 +263,8 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('카메라 연동 실패:', error);
             alert('카메라 접근 권한이 필요하거나 기기에서 카메라를 지원하지 않습니다.');
         }
-
     }
+
 
     function openCameraFullscreen() {
         $cameraPage.style.display = 'flex'; // 가운데 정렬을 위해 flex 유지
@@ -379,6 +381,121 @@ document.addEventListener('DOMContentLoaded', () => {
         dialog.addEventListener('click', (e) => {
             if (e.target === dialog) dialog.close(); // 바깥 영역 클릭 시 닫기
         });
+    });
+
+
+    // --------------------------------------------------------
+    // 서가 위치 모달
+    // --------------------------------------------------------
+    const DDC_GROUPS = {
+        0: { name: '총류', color: '#6CB329' },
+        1: { name: '철학', color: '#BDBBB8' },
+        2: { name: '종교', color: '#E487E0' },
+        3: { name: '사회과학', color: '#EED476' },
+        4: { name: '자연과학', color: '#66966F' },
+        5: { name: '기술과학', color: '#4E8FE9' },
+        6: { name: '예술', color: '#9A7B78' },
+        7: { name: '언어', color: '#97D977' },
+        8: { name: '문학', color: '#E3A769' },
+        9: { name: '역사', color: '#4B7DF1' }
+    };
+
+    // [x, y, w, h, 분류(0~9), border-radius] — 기준 캔버스 1024 x 815
+    const SHELVES = [
+        // 상단 가로줄
+        [154, 163, 112, 28, 2, '0 0 5px 5px'],
+        [272, 163, 111, 28, 1, '0 0 5px 5px'],
+        [389, 163, 111, 28, 1, '0 0 5px 5px'],
+        [506, 163, 111, 28, 1, '0 0 5px 5px'],
+        [624, 163, 111, 28, 3, '0 0 5px 5px'],
+        [741, 163, 111, 28, 3, '0 0 5px 5px'],
+        // 우측 세로줄
+        [860, 197, 27, 111, 3, '5px 0 0 5px'],
+        [860, 314, 27, 111, 3, '5px 0 0 5px'],
+        [860, 432, 27, 110, 4, '5px 0 0 5px'],
+        [860, 549, 27, 110, 4, '5px 0 0 5px'],
+        [860, 666, 27, 111, 4, '5px 0 0 5px'],
+        // 좌측 세로줄
+        [120, 258, 28, 111, 2, '0 5px 5px 0'],
+        [120, 376, 28, 111, 0, '0 5px 5px 0'],
+        [120, 493, 28, 111, 0, '0 5px 5px 0'],
+        // 1열: 역사 | 문학
+        ...[258, 376, 493].flatMap(y => [
+            [215, y, 28, 111, 9, '5px 0 0 5px'],
+            [243, y, 28, 111, 8, '0 5px 5px 0']
+        ]),
+        // 2~4열: 문학
+        ...[338, 461, 584].flatMap(x => [258, 376, 493].map(y => [x, y, 56, 111, 8, '5px'])),
+        // 5열: 예술/언어 | 기술과학
+        [706, 258, 29, 111, 6, '5px 0 0 5px'],
+        [706, 376, 29, 111, 6, '5px 0 0 5px'],
+        [706, 493, 29, 111, 7, '5px 0 0 5px'],
+        ...[258, 376, 493].map(y => [735, y, 28, 111, 5, '0 5px 5px 0'])
+    ];
+
+    const MAP_W = 1024, MAP_Y0 = 95, MAP_H = 720; // 위쪽 빈 영역(95px)을 잘라낸 캔버스
+    const pctX = (v) => `${(v / MAP_W * 100).toFixed(3)}%`;
+    const pctY = (v) => `${((v - MAP_Y0) / MAP_H * 100).toFixed(3)}%`;
+    const pctW = (v) => `${(v / MAP_W * 100).toFixed(3)}%`;
+    const pctH = (v) => `${(v / MAP_H * 100).toFixed(3)}%`;
+
+
+
+    const $shelfModal = document.createElement('div');
+    $shelfModal.className = 'shelf-modal';
+    $shelfModal.innerHTML = `
+        <div class="shelf-modal-panel" role="dialog" aria-modal="true" aria-label="서가 위치">
+            <button type="button" class="shelf-modal-close" aria-label="닫기">✕</button>
+            <h2 class="shelf-modal-title"><span>도서관 배치도</span></h2>
+            <div class="shelf-map"></div>
+            <p class="shelf-modal-caption"></p>
+        </div>`;
+    document.body.appendChild($shelfModal);
+
+    const $shelfMap = $shelfModal.querySelector('.shelf-map');
+    const $shelfCaption = $shelfModal.querySelector('.shelf-modal-caption');
+
+    SHELVES.forEach(([x, y, w, h, group, radius]) => {
+        const el = document.createElement('div');
+        el.className = 'shelf';
+        el.dataset.group = group;
+        el.style.cssText = `left:${pctX(x)};top:${pctY(y)};width:${pctW(w)};height:${pctH(h)};background:${DDC_GROUPS[group].color};border-radius:${radius};`;
+        $shelfMap.appendChild(el);
+    });
+
+    $shelfMap.insertAdjacentHTML('beforeend', `
+        <div class="shelf-desk" style="left:${pctX(338)};top:${pctY(667)};width:${pctW(398)};height:${pctH(113)};">안내 데스크</div>
+        <div class="shelf-exit" style="left:${pctX(755)};top:${pctY(715)};width:${pctW(80)};">
+            <i></i><span>출입구</span>
+        </div>`);
+
+
+    function getDdcGroup(callNo) {
+        const m = String(callNo || '').match(/\d{3}/);
+        return m ? Number(m[0][0]) : null;
+    }
+
+    function openShelfModal(callNo) {
+        const group = getDdcGroup(callNo);
+        $shelfMap.querySelectorAll('.shelf').forEach(el => {
+            el.classList.toggle('dim', group === null || Number(el.dataset.group) !== group);
+        });
+        $shelfCaption.textContent = group === null
+            ? '청구기호에서 분류를 확인할 수 없습니다.'
+            : `${DDC_GROUPS[group].name} (${group}00번대) · ${callNo}`;
+        $shelfModal.classList.add('open');
+    }
+
+    function closeShelfModal() {
+        $shelfModal.classList.remove('open');
+    }
+
+    $shelfModal.querySelector('.shelf-modal-close').addEventListener('click', closeShelfModal);
+    $shelfModal.addEventListener('click', (e) => {
+        if (e.target === $shelfModal) closeShelfModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeShelfModal();
     });
 
 });

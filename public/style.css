@@ -292,7 +292,8 @@ button.action-btn:active {
 .fullscreen-camera video,
 .fullscreen-camera img {
     width: 100%;
-    height: 100%;
+    max-height: 100%;
+    aspect-ratio: 4 / 3;
     object-fit: contain;
 }
 
@@ -434,9 +435,18 @@ button.action-btn:active {
 }
 
 /* 도서 카드 우측 카메라로 찾기 버튼 */
-.card-camera-btn {
+/* 카드 버튼 묶음 */
+.card-actions {
     flex-shrink: 0;
     margin-left: auto;
+    align-self: center;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.card-actions .card-camera-btn {
+    flex-shrink: 0;
+    margin-left: 0;
     align-self: center;
     display: flex;
     flex-direction: column;
@@ -452,6 +462,144 @@ button.action-btn:active {
     cursor: pointer;
     transition: background 0.18s, color 0.18s;
 }
+
+.card-locate-btn {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: transparent;
+    border: 0.1rem solid var(--point-coral);
+    border-radius: 0.5rem;
+    color: var(--point-coral);
+    font-size: 1.0rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s;
+}
+
+.card-locate-btn:hover {
+    background: var(--point-coral);
+    color: #ffffff;
+}
+
+.card-locate-btn svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 서가 위치 모달 */
+.shelf-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.shelf-modal.open {
+    display: flex;
+}
+
+.shelf-modal-panel {
+    position: relative;
+    width: min(94vw, 720px);
+    max-height: 94vh;
+    overflow: auto;
+    padding: 1.5rem 1.5rem 1rem;
+    background: #FAF7EF;
+    border: 1px solid #DCD2C2;
+    border-radius: 1rem;
+}
+
+.shelf-modal-title {
+    margin-bottom: 0.33rem;
+    font-size: 2rem;
+    color: #1F2F2B;
+}
+
+.shelf-modal-title span {
+    display: inline-block;
+}
+
+.shelf-map {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1024 / 720;
+}
+
+.shelf {
+    position: absolute;
+    transition: background-color 0.2s;
+}
+
+.shelf.dim {
+    background: #ebe9e2 !important;
+}
+
+
+.shelf-modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 50%;
+    background: #343833;
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+
+.shelf-desk {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #D8CFB9;
+    border-radius: 6px;
+    color: #3A4A42;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.shelf-exit {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    color: #3A4A42;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.shelf-exit i {
+    width: 32px;
+    height: 22px;
+    background: #1F7A6B;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.shelf-modal-caption {
+    margin-top: 0.75rem;
+    text-align: center;
+    font-weight: 700;
+    color: #3A4A42;
+}
+
 
 .card-camera-btn:hover {
     background: var(--main-mint);
