@@ -300,12 +300,13 @@ document.addEventListener('DOMContentLoaded', () => {
         stopCamera();
 
         try {
+            const port = isPortrait();
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: {
                     facingMode: { ideal: 'environment' },
-                    width: { ideal: 7680 },
-                    height: { ideal: 5760 },
-                    aspectRatio: { ideal: 4 / 3 }
+                    width: { ideal: port ? 6120 : 8260 },
+                    height: { ideal: port ? 8260 : 6120 },
+                    aspectRatio: { ideal: port ? 3 / 4 : 4 / 3 }
                 },
                 audio: false,
             });
@@ -338,6 +339,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function isPortrait() {
+        return window.innerHeight > window.innerWidth;
+    }
+
+    function updateCameraOrientation() {
+        const port = isPortrait();
+        $cameraPage.classList.toggle('port', port);
+        $cameraPage.classList.toggle('land', !port);
+    }
+
+    window.addEventListener('resize', updateCameraOrientation);
+
 
 
     function resetCameraUI() {
@@ -351,13 +364,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function openCameraFullscreen() {
         resetCameraUI();
+        document.body.style.overflow = 'hidden';
+        updateCameraOrientation();
         $cameraPage.style.display = 'flex';
         connectCamera();
     }
 
-
     function closeCameraFullscreen() {
         $cameraPage.style.display = 'none';
+        document.body.style.overflow = '';
         stopCamera();
     }
 
@@ -401,19 +416,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (!vw || !vh) return;
 
-            // 4:3(가로) 또는 3:4(세로) 중앙 크롭
             const target = vw >= vh ? 4 / 3 : 3 / 4;
             let sw = vw, sh = vh;
             if (vw / vh > target) sw = Math.round(vh * target);
             else sh = Math.round(vw / target);
-            const sx = Math.round((vw - sw) / 2);
-            const sy = Math.round((vh - sh) / 2);
+            const sx = Math.floor((vw - sw) / 2), sy = Math.floor((vh - sh) / 2);
 
-            // 캔버스 한계(iOS 16.7MP 등)를 넘으면 같은 비율로 축소
-            const out = fitSize(sw, sh);
-            $canvas.width = out.w;
-            $canvas.height = out.h;
-            context.drawImage(source, sx, sy, sw, sh, 0, 0, out.w, out.h);
+            $canvas.width = sw;
+            $canvas.height = sh;
+            context.drawImage($video, sx, sy, sw, sh, 0, 0, sw, sh);
             if (bitmap) bitmap.close();
 
             pendingDataUrl = $canvas.toDataURL('image/jpeg', 0.95);

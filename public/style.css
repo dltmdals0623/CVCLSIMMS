@@ -303,24 +303,33 @@ button.action-btn:active {
 .fullscreen-camera {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     background-color: #000;
     z-index: 9999;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
 }
+
 
 /* 카메라 비디오 및 캡처 사진 뷰어 */
 .fullscreen-camera video,
 .fullscreen-camera img {
-    width: 100%;
-    height: auto;
-    max-height: 100%;
-    aspect-ratio: 4 / 3;
     object-fit: cover;
+}
+
+.fullscreen-camera.land video,
+.fullscreen-camera.land img {
+    aspect-ratio: 4 / 3;
+    width: min(100vw, calc(100dvh * 4 / 3));
+    height: auto;
+}
+
+.fullscreen-camera.port video,
+.fullscreen-camera.port img {
+    aspect-ratio: 3 / 4;
+    height: min(100dvh, calc(100vw * 4 / 3));
+    width: auto;
 }
 
 .close-btn {
@@ -345,14 +354,9 @@ button.action-btn:active {
 
 .bottom-center-action {
     position: absolute;
-    bottom: 3rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
+
 
 .circle-action-btn {
     width: 5rem;
@@ -376,29 +380,56 @@ button.action-btn:active {
     border: none;
 }
 
-.capture-bar {
+#captureBar {
     position: absolute;
-    left: 0;
+    left: 50%;
+    right: auto;
     bottom: 0;
-    width: 100%;
-    height: 3rem;
+    transform: translateX(-50%);
     z-index: 10000;
-    display: flex;
+    display: none;
     background: rgba(0, 0, 0, 0.6);
+    padding-bottom: env(safe-area-inset-bottom);
 }
 
-.capture-bar button {
-    flex: 1;
-    height: 100%;
-    border: none;
-    background: transparent;
-    color: #ffffff;
-    font-size: 1.4rem;
-    font-weight: 700;
+/* 카메라 화면 폭과 동일하게 */
+.fullscreen-camera.land #captureBar {
+    width: min(100vw, calc(100dvh * 4 / 3));
+}
+
+.fullscreen-camera.port #captureBar {
+    width: min(100vw, calc(100dvh * 3 / 4));
+}
+
+#captureBar[style*="flex"],
+#captureBar[style*="block"] {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+}
+
+#captureBar[style*="flex"],
+#captureBar[style*="block"] {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+}
+
+#captureBar button {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 3rem;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
     cursor: pointer;
 }
 
-.capture-bar button+button {
+#captureBar button+button {
     border-left: 1px solid rgba(255, 255, 255, 0.3);
 }
 
