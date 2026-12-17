@@ -10,6 +10,20 @@
 </head>
 
 <body>
+    <div id="pageSkeleton" class="page-skeleton" aria-hidden="true">
+        <div class="skeleton psk-topbar"></div>
+        <div class="psk-body">
+            <div class="skeleton psk-search"></div>
+            <div class="psk-filters">
+                <div class="skeleton psk-filter"></div>
+                <div class="skeleton psk-filter"></div>
+                <div class="skeleton psk-filter"></div>
+            </div>
+            <div class="skeleton psk-card"></div>
+            <div class="skeleton psk-card"></div>
+            <div class="skeleton psk-card"></div>
+        </div>
+    </div>
     <header class="top-bar">
         <img src="logo.svg" alt="로고" class="top-bar-logo">
 
@@ -67,13 +81,6 @@
                 </div>
 
                 <div id="imageSearchContainer" class="image-search-wrapper" style="display: none;">
-                    <button id="startCameraBtn" class="action-btn mint-btn image-search-btn">
-                        <svg viewBox="0 0 24 24" class="btn-icon">
-                            <path
-                                d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 0 0-5 5 5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0-5-5zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />
-                        </svg>
-                        <span>카메라로 찾기</span>
-                    </button>
                     <p id="searchResultMessage" class="search-result-text"></p>
                 </div>
             </article>
@@ -147,9 +154,14 @@
         <img id="photo" alt="Captured" />
 
         <div class="bottom-center-action">
-            <button id="captureBtn" class="circle-action-btn capture">촬영</button>
-            <button id="retryBtn" class="circle-action-btn retry" style="display: none;">다시 시도</button>
+            <button id="captureBtn" class="circle-action-btn capture" aria-label="촬영"></button>
         </div>
+
+        <div id="captureBar" class="capture-bar" style="display: none;">
+            <button type="button" id="retryBtn">다시 시도</button>
+            <button type="button" id="confirmBtn">확인</button>
+        </div>
+
 
         <canvas id="canvas" style="display: none;"></canvas>
     </div>

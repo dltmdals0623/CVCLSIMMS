@@ -5,6 +5,7 @@
 """
 import logging
 import re
+import os
 import unicodedata
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +21,7 @@ from app.config import SCANS_DIR
 logger = logging.getLogger(__name__)
 
 # ── 탐지 / OCR 설정 ──────────────────────────────────────────
-YOLO_IMGSZ = 1280
+YOLO_IMGSZ = int(os.getenv("YOLO_IMGSZ", "1920"))
 YOLO_CONF = 0.15
 OCR_LANGS = ["ko", "en"]
 OCR_WORKERS = 8          # Vision API 동시 호출 수
@@ -120,11 +121,28 @@ def _response(found: bool, book_info: Optional[dict], image_url: Optional[str], 
     return {"found": found, "book_info": book_info, "image_url": image_url, "message": message}
 
 
+SAVE_MAX_SIDE = 2048     # 결과 이미지 저장 시 한 변의 최대 길이(px)
+SAVE_JPEG_QUALITY = 90
+
+
 def _save(img_bgr: np.ndarray) -> str:
-    """BGR 이미지를 JPEG로 저장하고 URL을 반환합니다."""
+    """BGR 이미지를 한 변 SAVE_MAX_SIDE 이하로 줄여 JPEG로 저장하고 URL을 반환합니다."""
+    h, w = img_bgr.shape[:2]
+    scale = SAVE_MAX_SIDE / max(h, w)
+    if scale < 1:
+        img_bgr = cv2.resize(
+            img_bgr,
+            (round(w * scale), round(h * scale)),
+            interpolation=cv2.INTER_AREA,
+        )
     filename = f"{uuid.uuid4().hex}.jpg"
-    cv2.imwrite(str(SCANS_DIR / filename), img_bgr)
+    cv2.imwrite(
+        str(SCANS_DIR / filename),
+        img_bgr,
+        [cv2.IMWRITE_JPEG_QUALITY, SAVE_JPEG_QUALITY],
+    )
     return f"/scans/{filename}"
+
 
 
 def _crop_book(img: np.ndarray, poly: np.ndarray, box) -> Optional[np.ndarray]:

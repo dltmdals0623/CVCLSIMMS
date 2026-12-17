@@ -196,9 +196,34 @@ h1 {
     flex-direction: column;
     gap: 0.75rem;
     margin-top: 0.5rem;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.image-search-wrapper.has-result {
+    gap: 1rem;
     padding-top: 1rem;
     border-top: 1px solid #DCD2C2;
-    animation: fadeIn 0.3s ease-in-out;
+}
+
+.image-search-wrapper.has-result .search-result-text {
+    padding-top: 0;
+}
+
+
+.scan-skeleton,
+.scan-result-image {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    margin: 0 auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    object-fit: contain;
+}
+
+.scan-result-image {
+    max-width: none;
+    background: #000;
 }
 
 .search-result-text {
@@ -292,9 +317,10 @@ button.action-btn:active {
 .fullscreen-camera video,
 .fullscreen-camera img {
     width: 100%;
+    height: auto;
     max-height: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: contain;
+    object-fit: cover;
 }
 
 .close-btn {
@@ -345,12 +371,35 @@ button.action-btn:active {
     transform: scale(0.95);
 }
 
-.capture {
-    background-color: var(--main-mint);
+.circle-action-btn.capture {
+    background-color: #ffffff;
+    border: none;
 }
 
-.retry {
-    background-color: #655451;
+.capture-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3rem;
+    z-index: 10000;
+    display: flex;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.capture-bar button {
+    flex: 1;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.capture-bar button+button {
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 /* 도서 목록 컨테이너 */
@@ -441,8 +490,10 @@ button.action-btn:active {
     margin-left: auto;
     align-self: center;
     display: flex;
+    flex-direction: column;
     gap: 0.5rem;
 }
+
 
 .card-actions .card-camera-btn {
     flex-shrink: 0;
@@ -461,6 +512,12 @@ button.action-btn:active {
     font-weight: 700;
     cursor: pointer;
     transition: background 0.18s, color 0.18s;
+}
+
+.card-actions .card-locate-btn,
+.card-actions .card-camera-btn {
+    width: 100%;
+    justify-content: center;
 }
 
 .card-locate-btn {
@@ -727,4 +784,219 @@ button.action-btn:active {
 
 .footer-members li {
     list-style: none;
+}
+
+/* 첫 화면 */
+.welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--bg-gray);
+}
+
+.welcome-panel {
+    width: min(100%, 420px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.welcome-panel h1 {
+    font-size: 2.4rem;
+    color: var(--main-mint);
+}
+
+.welcome-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    counter-reset: step;
+}
+
+.welcome-steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 1rem 1rem 1rem 3.5rem;
+    background: var(--card-white);
+    border-radius: var(--radius-large);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 1.3rem;
+    color: var(--text-dark);
+}
+
+.welcome-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--main-mint);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.welcome-steps span {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+#welcomeStartBtn {
+    padding: 1rem;
+    border: none;
+    border-radius: var(--radius-large);
+    background: var(--main-mint);
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.welcome-skip {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+/* 스켈레톤 */
+.skeleton {
+    background: linear-gradient(90deg, #e8e2d4 25%, #f3eee2 50%, #e8e2d4 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.2s infinite linear;
+    border-radius: 0.4rem;
+}
+
+.book-cover-sk {
+    flex-shrink: 0;
+    width: 56px;
+    height: 80px;
+}
+
+.sk-line {
+    height: 1rem;
+    margin-bottom: 0.7rem;
+}
+
+@keyframes skeleton-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.page-skeleton {
+    position: fixed;
+    inset: 0;
+    z-index: 10003;
+    background: var(--bg-gray);
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.3s;
+}
+
+.page-skeleton.hide {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.psk-topbar {
+    width: 100%;
+    height: 5rem;
+    border-radius: 0;
+}
+
+.psk-body {
+    width: min(100%, 720px);
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.psk-search {
+    height: 4rem;
+    border-radius: var(--radius-large);
+}
+
+.psk-filters {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.psk-filter {
+    flex: 1;
+    height: 2.8rem;
+}
+
+.psk-card {
+    height: 8rem;
+    border-radius: var(--radius-large);
+}
+
+.scan-result-image {
+    cursor: zoom-in;
+}
+
+.zoom-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10010;
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.zoom-modal.open {
+    display: block;
+}
+
+.zoom-stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+}
+
+.zoom-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    user-select: none;
+    -webkit-user-drag: none;
+    will-change: transform;
+}
+
+
+.zoom-modal-close {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 3rem;
+    height: 3rem;
+    border: none;
+    border-radius: 50%;
+    background: #343833;
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    z-index: 10011;
 }

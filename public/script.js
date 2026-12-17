@@ -1,4 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // 페이지 전체 스켈레톤 제거 (폰트 로딩 + 최소 표시 시간 보장)
+    const $pageSkeleton = document.getElementById('pageSkeleton');
+    const skeletonStart = Date.now();
+    const MIN_SKELETON_MS = 600;
+
+    function hidePageSkeleton() {
+        const wait = Math.max(0, MIN_SKELETON_MS - (Date.now() - skeletonStart));
+        setTimeout(() => {
+            $pageSkeleton.classList.add('hide');
+            setTimeout(() => $pageSkeleton.remove(), 300);
+        }, wait);
+    }
+
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    const pageLoaded = document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+
+    Promise.all([fontsReady, pageLoaded]).then(hidePageSkeleton);
+
     // --------------------------------------------------------
     // 1. DOM 엘리먼트 초기화
     // --------------------------------------------------------
@@ -19,17 +39,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const $sortBySelect = document.getElementById('sortBySelect');
     const $sortOrderToggle = document.getElementById('sortOrderToggle');
 
-    const $startCameraBtn = document.getElementById('startCameraBtn');
     const $settingsBtn = document.getElementById('settingsBtn');
     const $backBtn = document.getElementById('backBtn');
     const $closeCameraBtn = document.getElementById('closeCameraBtn');
     const $captureBtn = document.getElementById('captureBtn');
     const $retryBtn = document.getElementById('retryBtn');
-
+    const $captureBar = document.getElementById('captureBar');
+    const $confirmBtn = document.getElementById('confirmBtn');
     const $bookList = document.getElementById('bookList');
+    let pendingDataUrl = null;
     let currentBooks = [];
     let targetBook = null;
     let currentQuery = '';
+    let imageCapture = null;
+    let capturing = false;
+
+    // 기능 감지: Chrome(안드로이드/데스크톱)은 true, iOS Safari는 false
+    const CAN_TAKE_PHOTO = typeof window.ImageCapture === 'function'
+        && typeof window.ImageCapture.prototype.takePhoto === 'function';
+
+    // iOS 캔버스 한계(약 16.7MP, 한 변 4096)를 지키기 위한 판별
+    const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const MAX_CANVAS_AREA = IS_IOS ? 16000000 : 48000000;
+    const MAX_CANVAS_SIDE = IS_IOS ? 4096 : 8192;
+
+    function fitSize(w, h) {
+        const s = Math.min(1, MAX_CANVAS_SIDE / Math.max(w, h), Math.sqrt(MAX_CANVAS_AREA / (w * h)));
+        return { w: Math.floor(w * s), h: Math.floor(h * s) };
+    }
+
 
     // 초기 상태 셋팅
     stopCamera();
@@ -85,6 +124,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // --------------------------------------------------------
     // 4. 텍스트 도서 검색 기능 (백엔드 연동)
     // --------------------------------------------------------
+    function showSkeleton(count = 4) {
+        $bookList.innerHTML = Array.from({ length: count }, () => `
+            <div class="book-card skeleton-card">
+                <div class="skeleton book-cover-sk"></div>
+                <div class="book-info">
+                    <div class="skeleton sk-line" style="width:70%"></div>
+                    <div class="skeleton sk-line" style="width:45%"></div>
+                    <div class="skeleton sk-line" style="width:55%"></div>
+                </div>
+            </div>`).join('');
+    }
+
+    // --------------------------------------------------------
+    // 텍스트 도서 검색 (스켈레톤 적용, 기존 executeSearch 교체)
+    // --------------------------------------------------------
     async function executeSearch() {
         const query = $searchInput.value.trim();
         const ddc = $ddcSelect.value;
@@ -96,11 +150,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const oldImage = document.getElementById('scanResultImage');
-        if (oldImage) oldImage.remove();
+        document.getElementById('scanResultImage')?.remove();
+        document.getElementById('scanSkeleton')?.remove();
+        $imageSearchContainer.classList.remove('has-result');
 
         $searchResultMessage.textContent = '검색 중입니다...';
-        $bookList.innerHTML = '';
+        showSkeleton();
 
         try {
             const params = new URLSearchParams({ q: query });
@@ -123,10 +178,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBooks();
             } else {
                 currentBooks = [];
+                $bookList.innerHTML = '';
                 $searchResultMessage.textContent = '검색 결과가 없습니다.';
             }
         } catch (error) {
             console.error('검색 오류:', error);
+            $bookList.innerHTML = '';
             $searchResultMessage.textContent = '검색 중 오류가 발생했습니다.';
         }
     }
@@ -246,18 +303,34 @@ document.addEventListener('DOMContentLoaded', () => {
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: {
                     facingMode: { ideal: 'environment' },
-                    width: { ideal: 4320 },
-                    height: { ideal: 3240 },
-                    aspectRatio: { exact: 4 / 3 }
+                    width: { ideal: 7680 },
+                    height: { ideal: 5760 },
+                    aspectRatio: { ideal: 4 / 3 }
                 },
                 audio: false,
             });
+
+            // 기기가 지원하는 최대 해상도로 재요청
+            const track = stream.getVideoTracks()[0];
+            imageCapture = CAN_TAKE_PHOTO ? new ImageCapture(track) : null;
+            const caps = track.getCapabilities ? track.getCapabilities() : null;
+            if (caps && caps.width && caps.height) {
+                try {
+                    await track.applyConstraints({
+                        width: { ideal: caps.width.max },
+                        height: { ideal: caps.height.max }
+                    });
+                } catch (e) {
+                    console.warn('최대 해상도 적용 실패:', e);
+                }
+            }
+            console.log('카메라 해상도:', track.getSettings().width, 'x', track.getSettings().height);
 
             $video.srcObject = stream;
             $video.style.display = 'block';
             $photo.style.display = 'none';
             $captureBtn.style.display = 'block';
-            $retryBtn.style.display = 'none';
+            $captureBar.style.display = 'none';
 
         } catch (error) {
             console.error('카메라 연동 실패:', error);
@@ -266,20 +339,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
+
+    function resetCameraUI() {
+        pendingDataUrl = null;
+        $photo.removeAttribute('src');
+        $photo.style.display = 'none';
+        $captureBar.style.display = 'none';
+        $video.style.display = 'block';
+        $captureBtn.style.display = 'block';
+    }
+
     function openCameraFullscreen() {
-        $cameraPage.style.display = 'flex'; // 가운데 정렬을 위해 flex 유지
+        resetCameraUI();
+        $cameraPage.style.display = 'flex';
         connectCamera();
     }
+
 
     function closeCameraFullscreen() {
         $cameraPage.style.display = 'none';
         stopCamera();
     }
 
-    $startCameraBtn.addEventListener('click', () => {
-        targetBook = null;
-        openCameraFullscreen();
-    });
     $closeCameraBtn.addEventListener('click', closeCameraFullscreen);
     $retryBtn.addEventListener('click', connectCamera);
 
@@ -294,49 +375,199 @@ document.addEventListener('DOMContentLoaded', () => {
     // 7. 이미지 캡처 및 서버 전송 기능 (/api/scan)
     // --------------------------------------------------------
     async function handleCapture() {
+        if (capturing) return;
         const context = $canvas.getContext('2d');
-        if (!context || !$video.videoWidth || !$video.videoHeight) return;
+        if (!context) return;
+        capturing = true;
+        $captureBtn.disabled = true;
 
-        // 실제 비디오 스트림의 원본 픽셀 해상도를 캔버스 크기로 설정
-        $canvas.width = $video.videoWidth;
-        $canvas.height = $video.videoHeight;
+        try {
+            let source = $video, vw = $video.videoWidth, vh = $video.videoHeight;
+            let bitmap = null;
 
-        // 비디오 프레임 그리기
-        context.drawImage($video, 0, 0, $canvas.width, $canvas.height);
+            // 지원되는 브라우저는 센서 최대 해상도의 정지 사진 사용
+            if (imageCapture) {
+                try {
+                    const caps = await imageCapture.getPhotoCapabilities();
+                    const blob = await imageCapture.takePhoto({
+                        imageWidth: caps.imageWidth.max,
+                        imageHeight: caps.imageHeight.max
+                    });
+                    bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+                    source = bitmap; vw = bitmap.width; vh = bitmap.height;
+                } catch (e) {
+                    console.warn('정지 사진 촬영 실패, 영상 프레임 사용:', e);
+                }
+            }
+            if (!vw || !vh) return;
 
-        // 이미지 변환 (JPG 포맷으로 용량/속도 최적화)
-        const dataUrl = $canvas.toDataURL('image/jpeg', 0.8);
-        $photo.src = dataUrl;
+            // 4:3(가로) 또는 3:4(세로) 중앙 크롭
+            const target = vw >= vh ? 4 / 3 : 3 / 4;
+            let sw = vw, sh = vh;
+            if (vw / vh > target) sw = Math.round(vh * target);
+            else sh = Math.round(vw / target);
+            const sx = Math.round((vw - sw) / 2);
+            const sy = Math.round((vh - sh) / 2);
 
-        $video.style.display = 'none';
-        $photo.style.display = 'block';
-        $captureBtn.style.display = 'none';
-        $retryBtn.style.display = 'block';
+            // 캔버스 한계(iOS 16.7MP 등)를 넘으면 같은 비율로 축소
+            const out = fitSize(sw, sh);
+            $canvas.width = out.w;
+            $canvas.height = out.h;
+            context.drawImage(source, sx, sy, sw, sh, 0, 0, out.w, out.h);
+            if (bitmap) bitmap.close();
 
-        stopCamera();
-        closeCameraFullscreen(); // 촬영 완료 후 카메라 창 닫기
+            pendingDataUrl = $canvas.toDataURL('image/jpeg', 0.95);
+            $photo.src = pendingDataUrl;
 
-        await uploadScannedImage(dataUrl);
+            $video.style.display = 'none';
+            $photo.style.display = 'block';
+            $captureBtn.style.display = 'none';
+            $captureBar.style.display = 'flex';
+
+            stopCamera();
+        } finally {
+            capturing = false;
+            $captureBtn.disabled = false;
+        }
     }
+
+
+
+
+    $confirmBtn.addEventListener('click', async () => {
+        if (!pendingDataUrl) return;
+        const dataUrl = pendingDataUrl;
+        pendingDataUrl = null;
+        closeCameraFullscreen();
+        await uploadScannedImage(dataUrl);
+    });
+
 
     $captureBtn.addEventListener('click', handleCapture);
 
-    function showScanResult(message, imageUrl) {
+    // 결과 이미지 확대 모달
+    // 결과 이미지 확대 모달 (휠/핀치/드래그/더블클릭)
+    const $zoomModal = document.createElement('div');
+    $zoomModal.className = 'zoom-modal';
+    $zoomModal.innerHTML = `
+        <button type="button" class="zoom-modal-close" aria-label="닫기">✕</button>
+        <div class="zoom-stage"><img alt="스캔 결과 확대" draggable="false" /></div>`;
+    document.body.appendChild($zoomModal);
+
+    const $zoomStage = $zoomModal.querySelector('.zoom-stage');
+    const $zoomImg = $zoomStage.querySelector('img');
+    const ZOOM_MIN = 1, ZOOM_MAX = 8;
+    const zoom = { scale: 1, x: 0, y: 0 };
+    const pointers = new Map();
+    let lastDist = 0, lastCx = 0, lastCy = 0;
+
+    function applyZoom() {
+        $zoomImg.style.transform = `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`;
+    }
+
+    // 화면 좌표(cx, cy)를 기준으로 newScale까지 확대/축소
+    function zoomAt(cx, cy, newScale) {
+        newScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, newScale));
+        const r = $zoomStage.getBoundingClientRect();
+        const px = cx - (r.left + r.width / 2);
+        const py = cy - (r.top + r.height / 2);
+        const qx = (px - zoom.x) / zoom.scale;
+        const qy = (py - zoom.y) / zoom.scale;
+        zoom.scale = newScale;
+        zoom.x = px - newScale * qx;
+        zoom.y = py - newScale * qy;
+        if (newScale === 1) { zoom.x = 0; zoom.y = 0; }
+        applyZoom();
+    }
+
+    function openZoomModal(src) {
+        $zoomImg.src = src;
+        zoom.scale = 1; zoom.x = 0; zoom.y = 0;
+        applyZoom();
+        $zoomModal.classList.add('open');
+    }
+
+    function closeZoomModal() {
+        $zoomModal.classList.remove('open');
+    }
+
+    $zoomStage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomAt(e.clientX, e.clientY, zoom.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2));
+    }, { passive: false });
+
+    $zoomStage.addEventListener('dblclick', (e) => {
+        zoomAt(e.clientX, e.clientY, zoom.scale > 1 ? 1 : 3);
+    });
+
+    $zoomStage.addEventListener('pointerdown', (e) => {
+        $zoomStage.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2) {
+            const [a, b] = [...pointers.values()];
+            lastDist = Math.hypot(a.x - b.x, a.y - b.y);
+            lastCx = (a.x + b.x) / 2;
+            lastCy = (a.y + b.y) / 2;
+        }
+    });
+
+    $zoomStage.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const prev = pointers.get(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1 && zoom.scale > 1) {
+            zoom.x += e.clientX - prev.x;
+            zoom.y += e.clientY - prev.y;
+            applyZoom();
+        } else if (pointers.size === 2) {
+            const [a, b] = [...pointers.values()];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            const cx = (a.x + b.x) / 2;
+            const cy = (a.y + b.y) / 2;
+            zoom.x += cx - lastCx;
+            zoom.y += cy - lastCy;
+            zoomAt(cx, cy, zoom.scale * (dist / lastDist));
+            lastDist = dist; lastCx = cx; lastCy = cy;
+        }
+    });
+
+    ['pointerup', 'pointercancel'].forEach(type => {
+        $zoomStage.addEventListener(type, (e) => pointers.delete(e.pointerId));
+    });
+
+    $zoomModal.querySelector('.zoom-modal-close').addEventListener('click', closeZoomModal);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeZoomModal();
+    });
+
+
+
+    function showScanResult(message, imageUrl, loading = false) {
         $searchResultMessage.textContent = message;
-        const old = document.getElementById('scanResultImage');
-        if (old) old.remove();
-        if (imageUrl) {
+        $imageSearchContainer.classList.add('has-result');
+
+        document.getElementById('scanResultImage')?.remove();
+        document.getElementById('scanSkeleton')?.remove();
+
+        if (loading) {
+            const sk = document.createElement('div');
+            sk.id = 'scanSkeleton';
+            sk.className = 'skeleton scan-skeleton';
+            $searchResultMessage.before(sk);
+        } else if (imageUrl) {
             const img = document.createElement('img');
             img.id = 'scanResultImage';
+            img.className = 'scan-result-image';
             img.src = `${API_BASE_URL}${imageUrl}`;
             img.alt = '스캔 결과';
-            img.style.cssText = 'display:block;max-width:100%;margin-top:12px;border-radius:8px;';
-            $searchResultMessage.after(img);
+            img.addEventListener('click', () => openZoomModal(img.src));
+            $searchResultMessage.before(img);
         }
     }
 
     async function uploadScannedImage(dataUrl) {
-        showScanResult('이미지를 분석하는 중입니다...', null);
+        showScanResult('이미지를 분석하는 중입니다...', null, true);
         try {
             const response = await fetch(dataUrl);
             const blob = await response.blob();
@@ -499,9 +730,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 });
-
-
-
 
 function compareCallNumbers(callNoA, callNoB) {
     const parseInfo = (str) => {
