@@ -133,6 +133,12 @@ document.addEventListener('DOMContentLoaded', () => {
         $settingsBtn.style.display = 'flex';
     });
 
+    document.querySelector('.top-bar-logo-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        location.reload();
+    });
+
+
     // --------------------------------------------------------
     // 3. 필터/정렬 토글 로직
     // --------------------------------------------------------

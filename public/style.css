@@ -1128,3 +1128,9 @@ button.action-btn:active {
     background: none;
     cursor: pointer;
 }
+
+.top-bar-logo-link {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
