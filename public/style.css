@@ -280,6 +280,26 @@ button.action-btn:active {
     margin: 1rem;
 }
 
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 0;
+}
+
+.settings-label {
+    font-weight: 600;
+}
+
+.settings-select {
+    padding: 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    background: #fff;
+}
+
+
 /* 뒤로가기 버튼 스타일 */
 .back-btn {
     padding: 0.5rem 1.5rem;

@@ -33,6 +33,7 @@ it_mustn't_be_in_github.py
 app/scans/*
 app/secrets/*
 app/data/*
+!app/data/schools.json
 app/models/*
 scans
 .vscode/

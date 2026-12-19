@@ -55,6 +55,44 @@ document.addEventListener('DOMContentLoaded', () => {
     let capturing = false;
     let scanPortrait = false;
 
+    const $schoolSelect = document.getElementById('schoolSelect');
+    let currentSchoolCode = localStorage.getItem('schoolCode') || '';
+
+    const API_BASE_URL = window.location.origin;
+    // const API_BASE_URL = 'http://127.0.0.1:8000'
+
+    async function loadSchools() {
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/books/schools`);
+            if (!res.ok) throw new Error('학교 목록 오류');
+            const schools = await res.json();
+            $schoolSelect.innerHTML = '';
+            schools.forEach((s) => {
+                const opt = document.createElement('option');
+                opt.value = s.neis_code;
+                opt.textContent = s.name;
+                $schoolSelect.appendChild(opt);
+            });
+            if (!schools.some((s) => s.neis_code === currentSchoolCode)) {
+                currentSchoolCode = schools[0].neis_code;
+            }
+            $schoolSelect.value = currentSchoolCode;
+            localStorage.setItem('schoolCode', currentSchoolCode);
+
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    $schoolSelect.addEventListener('change', () => {
+        currentSchoolCode = $schoolSelect.value;
+        localStorage.setItem('schoolCode', currentSchoolCode);
+        currentBooks = [];
+        $bookList.innerHTML = '';
+        $searchResultMessage.textContent = '';
+    });
+
+
     // 기능 감지: Chrome(안드로이드/데스크톱)은 true, iOS Safari는 false
     const CAN_TAKE_PHOTO = typeof window.ImageCapture === 'function'
         && typeof window.ImageCapture.prototype.takePhoto === 'function';
@@ -75,8 +113,6 @@ document.addEventListener('DOMContentLoaded', () => {
     stopCamera();
     $cameraPage.style.display = 'none';
     $imageSearchContainer.style.display = 'block'; // 이미지 검색 영역 보이기
-
-    const API_BASE_URL = window.location.origin;
 
     // --------------------------------------------------------
     // 2. 화면 전환 이벤트
@@ -161,6 +197,8 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const params = new URLSearchParams({ q: query });
             if (ddc !== "") { params.append('ddc', ddc); }
+            if (currentSchoolCode) { params.append('neis_code', currentSchoolCode); }
+
 
             const response = await fetch(`${API_BASE_URL}/api/books?${params.toString()}`);
             if (!response.ok) throw new Error('서버 응답 오류');
@@ -763,6 +801,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') closeShelfModal();
     });
 
+
+    loadSchools();
 });
 
 function compareCallNumbers(callNoA, callNoB) {

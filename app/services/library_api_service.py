@@ -1,40 +1,58 @@
 import asyncio
 import httpx
 import math
-
+import json
 from app.config import (
-  LIBRARY_API_BASE_URL,
-  LIBRARY_NEIS_CODE,
-  LIBRARY_PROV_CODE,
-  LIBRARY_SCHOOL_NAME,
+    LIBRARY_API_BASE_URL,
+    LIBRARY_NEIS_CODE,
+    LIBRARY_PROV_CODE,
+    LIBRARY_SCHOOL_NAME,
+    SCHOOLS_PATH,
 )
 
-async def search_books(keyword: str, ddc: str = None, target_count: int = 1000) -> dict:
+def load_schools() -> list[dict]:
+    try:
+        return json.loads(SCHOOLS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [{"name": LIBRARY_SCHOOL_NAME, "prov_code": LIBRARY_PROV_CODE, "neis_code": LIBRARY_NEIS_CODE}]
+
+def find_school(neis_code: str | None) -> dict:
+    schools = load_schools()
+    for s in schools:
+        if s["neis_code"] == neis_code:
+            return s
+    return schools[0]
+
+async def search_books(keyword: str, ddc: str = None, neis_code: str = None, target_count: int = 1000) -> dict:
+    school = find_school(neis_code)
     display_limit = 50
     max_pages = math.ceil(target_count / display_limit)
+    sem = asyncio.Semaphore(5)  # 동시 요청 수 제한
 
-    async with httpx.AsyncClient() as client:
-        tasks = []
-        for page in range(1, max_pages + 1):
-            payload = {
-                "searchKeyword": keyword,
-                "page": page,
-                "display": display_limit,
-                "neisCode": [LIBRARY_NEIS_CODE],
-                "provCode": LIBRARY_PROV_CODE,
-                "schoolName": LIBRARY_SCHOOL_NAME,
-                "coverYn": "N",
-                "facet": "Y",
-            }
-            tasks.append(client.post(f"{LIBRARY_API_BASE_URL}/search", json=payload))
+    async def fetch_page(client, page):
+        payload = {
+            "searchKeyword": keyword,
+            "page": page,
+            "display": display_limit,
+            "neisCode": [school["neis_code"]],
+            "provCode": school["prov_code"],
+            "schoolName": school["name"],
+            "coverYn": "N",
+            "facet": "Y",
+        }
+        async with sem:
+            try:
+                return await client.post(f"{LIBRARY_API_BASE_URL}/search", json=payload)
+            except httpx.HTTPError as e:
+                print(f"페이지 {page} 요청 실패: {e!r}")
+                return None
 
-        # 모든 페이지 요청을 동시에 실행
-        responses = await asyncio.gather(*tasks)
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0)) as client:
+        responses = await asyncio.gather(*[fetch_page(client, p) for p in range(1, max_pages + 1)])
 
-        # 2. 검색 결과 병합
         raw_book_list = []
         for res in responses:
-            if res.status_code == 200:
+            if res is not None and res.status_code == 200:
                 data = res.json()
                 raw_book_list.extend(data.get("data", {}).get("bookList", []))
 
