@@ -801,6 +801,61 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') closeShelfModal();
     });
 
+    // ===== 색상 테마 =====
+    const THEMES = [
+        { id: 'wine', name: '와인', seed: '#793747', accent: '#8C584A', paper: '#F5F0E5' },
+        { id: 'forest', name: '숲', seed: '#2F6B4F', accent: '#6B7F3A', paper: '#EEF1E6' },
+        { id: 'ocean', name: '바다', seed: '#2F5F8F', accent: '#3A7F8C', paper: '#E9EFF4' },
+    ];
+    const $themeList = document.getElementById('themeList');
+    const $customSeed = document.getElementById('customSeed');
+    const rootStyle = document.documentElement.style;
+
+    function applyTheme(t) {
+        rootStyle.setProperty('--seed', t.seed);
+        if (t.accent) rootStyle.setProperty('--accent-seed', t.accent);
+        else rootStyle.removeProperty('--accent-seed');
+        if (t.paper) rootStyle.setProperty('--paper-seed', t.paper);
+        else rootStyle.removeProperty('--paper-seed');
+        localStorage.setItem('theme', JSON.stringify(t));
+        document.querySelectorAll('.theme-chip').forEach((b) =>
+            b.classList.toggle('active', b.dataset.id === t.id));
+    }
+
+    THEMES.forEach((t) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'theme-chip';
+        b.dataset.id = t.id;
+        b.style.setProperty('--chip', t.seed);
+        b.innerHTML = `<i></i>${t.name}`;
+        b.addEventListener('click', () => applyTheme(t));
+        $themeList.appendChild(b);
+    });
+
+    $customSeed.addEventListener('input', () => {
+        // 직접 선택: 포인트색·종이색은 주색에서 OKLab으로 자동 파생
+        const seed = $customSeed.value;
+        rootStyle.setProperty('--accent-seed', `oklab(from ${seed} calc(l + 0.07) calc(a * 0.6) calc(b * 1.2))`);
+        rootStyle.setProperty('--paper-seed', `oklab(from ${seed} 0.955 calc(a * 0.15) calc(b * 0.15))`);
+        localStorage.setItem('theme', JSON.stringify({
+            id: 'custom',
+            seed,
+            accent: `oklab(from ${seed} calc(l + 0.07) calc(a * 0.6) calc(b * 1.2))`,
+            paper: `oklab(from ${seed} 0.955 calc(a * 0.15) calc(b * 0.15))`,
+        }));
+        rootStyle.setProperty('--seed', seed);
+        document.querySelectorAll('.theme-chip').forEach((b) => b.classList.remove('active'));
+    });
+
+    (function initTheme() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('theme') || 'null'); } catch (e) { }
+        const t = (saved && THEMES.find((x) => x.id === saved.id)) || null;
+        if (t) applyTheme(t);
+        else if (saved && saved.id === 'custom') $customSeed.value = saved.seed;
+        else applyTheme(THEMES[0]);
+    })();
 
     loadSchools();
 });

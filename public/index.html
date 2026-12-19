@@ -6,6 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>도서 인식 스마트 앱</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        (function () {
+            try {
+                var t = JSON.parse(localStorage.getItem('theme') || 'null');
+                if (t && t.seed) {
+                    var s = document.documentElement.style;
+                    s.setProperty('--seed', t.seed);
+                    if (t.accent) s.setProperty('--accent-seed', t.accent);
+                    if (t.paper) s.setProperty('--paper-seed', t.paper);
+                }
+            } catch (e) { }
+        })();
+    </script>
     <script type="module" src="script.js" defer></script>
 </head>
 
@@ -95,8 +108,16 @@
                     <h1>설정</h1>
                 </div>
                 <div class="settings-group">
-                    <label for="schoolSelect" class="settings-label">도서관 학교</label>
+                    <label for="schoolSelect" class="settings-label">학교</label>
                     <select id="schoolSelect" class="settings-select"></select>
+                    <div class="settings-group">
+                        <span class="settings-label">색상 테마</span>
+                        <div id="themeList" class="theme-list"></div>
+                        <label class="theme-custom">
+                            <span>직접 선택</span>
+                            <input type="color" id="customSeed" value="#793747">
+                        </label>
+                    </div>
                 </div>
             </article>
         </section>

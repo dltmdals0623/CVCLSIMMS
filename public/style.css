@@ -1,14 +1,39 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
 
 :root {
-    --main-mint: #793747;
-    --main-mint-hover: #612B39;
-    --point-coral: #8C584A;
-    --point-coral-hover: #74483D;
-    --bg-gray: #F5F0E5;
-    --card-white: #FFFCF4;
-    --text-dark: #282A27;
-    --text-muted: #565C56;
+    /* 시드 색 3개: 테마는 이 값만 바꿉니다 */
+    --seed: #793747;
+    --accent-seed: #8C584A;
+    --paper-seed: #F5F0E5;
+
+    /* 기존 변수 (OKLab 상대 색으로 파생) */
+    --main-mint: var(--seed);
+    --main-mint-hover: oklab(from var(--seed) calc(l - 0.06) a b);
+    --point-coral: var(--accent-seed);
+    --point-coral-hover: oklab(from var(--accent-seed) calc(l - 0.06) a b);
+    --bg-gray: var(--paper-seed);
+    --card-white: oklab(from var(--paper-seed) calc(l + 0.03) a b);
+    --text-dark: oklab(from var(--paper-seed) 0.27 calc(a * 0.15) calc(b * 0.15));
+    --text-muted: oklab(from var(--text-dark) calc(l + 0.2) a b);
+
+    /* 하드코딩 색을 대체하는 파생 변수 */
+    --text-sub: oklab(from var(--text-dark) calc(l + 0.12) a b);
+    --line: oklab(from var(--paper-seed) calc(l - 0.09) a b);
+    --seed-tint: oklab(from var(--seed) 0.93 calc(a * 0.12) calc(b * 0.12));
+    --card-hover: oklab(from var(--card-white) calc(l - 0.015) a b);
+    --cover-bg: oklab(from var(--paper-seed) calc(l - 0.03) a b);
+    --panel: oklab(from var(--paper-seed) calc(l + 0.01) a b);
+    --btn-dark: oklab(from var(--text-dark) calc(l + 0.06) a b);
+    --desk: oklab(from var(--paper-seed) calc(l - 0.1) a b);
+    --shelf-ink: oklab(from var(--text-dark) calc(l + 0.1) a b);
+    --shelf-dim: oklab(from var(--paper-seed) calc(l - 0.02) a calc(b * 0.5));
+    --footer-bg: color-mix(in oklab, var(--seed) 50%, var(--paper-seed));
+    --skel-a: oklab(from var(--paper-seed) calc(l - 0.045) a b);
+    --skel-b: oklab(from var(--paper-seed) calc(l - 0.005) a b);
+    --scrim: oklab(from var(--text-dark) l a b / 0.5);
+    /* 주색이 밝으면 글자를 검정, 어두우면 흰색으로 */
+    --on-main: oklab(from var(--seed) clamp(0, calc((0.62 - l) * 1000), 1) 0 0);
+
     --shadow: none;
     --radius-large: 0.75rem;
 }
@@ -42,7 +67,7 @@ body {
     height: 5rem;
     padding: 0 0.972rem;
     background-color: var(--card-white);
-    border-bottom: 1px solid #DCD2C2;
+    border-bottom: 1px solid var(--line);
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -68,7 +93,7 @@ body {
     width: 3rem;
     height: 3rem;
     background-color: var(--card-white);
-    border: 0px solid #DCD2C2;
+    border: 0px solid var(--line);
     border-radius: 50%;
     box-shadow: var(--shadow);
     cursor: pointer;
@@ -124,7 +149,7 @@ main {
 .card-container {
     background-color: var(--card-white);
     border-radius: var(--radius-large);
-    border: 1px solid #DCD2C2;
+    border: 1px solid var(--line);
     box-shadow: var(--shadow);
     padding: 1.5rem;
     display: flex;
@@ -152,7 +177,7 @@ h1 {
     color: var(--text-dark);
     width: 100%;
     padding: 1rem 3.25rem 1rem 1.25rem;
-    border: 0.125rem solid #DCD2C2;
+    border: 0.125rem solid var(--line);
     border-radius: 0.5rem;
     font-size: 1rem;
     outline: none;
@@ -181,7 +206,7 @@ h1 {
 
 .search-icon-btn:hover {
     color: var(--main-mint);
-    background-color: #F0E2E4;
+    background-color: var(--seed-tint);
 }
 
 .search-icon-btn svg {
@@ -202,7 +227,7 @@ h1 {
 .image-search-wrapper.has-result {
     gap: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid #DCD2C2;
+    border-top: 1px solid var(--line);
 }
 
 .image-search-wrapper.has-result .search-result-text {
@@ -293,10 +318,10 @@ button.action-btn:active {
 
 .settings-select {
     padding: 0.75rem;
-    border: 1px solid #ccc;
+    border: 1px solid var(--line);
     border-radius: 0.5rem;
     font-size: 1rem;
-    background: #fff;
+    background: var(--card-white);
 }
 
 
@@ -304,9 +329,9 @@ button.action-btn:active {
 .back-btn {
     padding: 0.5rem 1.5rem;
     font-size: 1rem;
-    border: 1.5px solid var(--main-mint, #793747);
+    border: 1.5px solid var(--main-mint);
     background: transparent;
-    color: var(--main-mint, #793747);
+    color: var(--main-mint);
     border-radius: 6px;
     cursor: pointer;
     white-space: nowrap;
@@ -315,8 +340,8 @@ button.action-btn:active {
 }
 
 #backBtn.back-btn:hover {
-    background: var(--main-mint, #793747);
-    color: #ffffff;
+    background: var(--main-mint);
+    color: var(--on-main);
 }
 
 /* 카메라 모달 화면 - display: none을 기본으로 설정 */
@@ -358,7 +383,7 @@ button.action-btn:active {
     left: 2rem;
     width: 3.5rem;
     height: 3.5rem;
-    background-color: #343833;
+    background-color: var(--btn-dark);
     border: none;
     border-radius: 50%;
     color: white;
@@ -468,7 +493,7 @@ button.action-btn:active {
     align-items: center;
     gap: 1rem;
     padding: 1rem;
-    border: 1px solid #DCD2C2;
+    border: 1px solid var(--line);
     border-radius: 0.625rem;
     background-color: var(--card-white);
 
@@ -476,7 +501,7 @@ button.action-btn:active {
 }
 
 .book-card:hover {
-    background-color: #F7EFE6;
+    background-color: var(--card-hover);
 }
 
 /* 도서 표지 이미지 */
@@ -485,7 +510,7 @@ button.action-btn:active {
     height: 100px;
     object-fit: cover;
     border-radius: 0.5rem;
-    background-color: #EDE5D7;
+    background-color: var(--cover-bg);
     flex-shrink: 0;
     margin-right: 0.75rem;
 }
@@ -502,7 +527,7 @@ button.action-btn:active {
 .book-title {
     font-size: 1rem;
     font-weight: 700;
-    color: #282A27;
+    color: var(--text-dark);
     margin-bottom: 0.5rem;
     white-space: nowrap;
     overflow: hidden;
@@ -511,25 +536,25 @@ button.action-btn:active {
 
 .book-author {
     font-size: 0.8rem;
-    color: #4D524D;
+    color: var(--text-sub);
     margin: 0;
 }
 
 .book-ddc {
     font-size: 0.8rem;
-    color: #60665E;
+    color: var(--text-muted);
     margin: 0;
 }
 
 .book-publisher {
     font-size: 0.8rem;
-    color: #4D524D;
+    color: var(--text-sub);
     margin: 0;
 }
 
 .book-callno {
     font-size: 0.85rem;
-    color: #793747;
+    color: var(--main-mint);
     font-weight: 500;
     margin-top: 0.1rem;
 }
@@ -590,7 +615,7 @@ button.action-btn:active {
 
 .card-locate-btn:hover {
     background: var(--point-coral);
-    color: #ffffff;
+    color: var(--on-main);
 }
 
 .card-locate-btn svg {
@@ -625,15 +650,15 @@ button.action-btn:active {
     max-height: 94vh;
     overflow: auto;
     padding: 1.5rem 1.5rem 1rem;
-    background: #FAF7EF;
-    border: 1px solid #DCD2C2;
+    background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: 1rem;
 }
 
 .shelf-modal-title {
     margin-bottom: 0.33rem;
     font-size: 2rem;
-    color: #1F2F2B;
+    color: var(--text-dark);
 }
 
 .shelf-modal-title span {
@@ -652,7 +677,7 @@ button.action-btn:active {
 }
 
 .shelf.dim {
-    background: #ebe9e2 !important;
+    background: var(--shelf-dim) !important;
 }
 
 
@@ -664,8 +689,8 @@ button.action-btn:active {
     height: 2.5rem;
     border: none;
     border-radius: 50%;
-    background: #343833;
-    color: #fff;
+    background: var(--btn-dark);
+    color: var(--card-white);
     font-size: 1.2rem;
     cursor: pointer;
 }
@@ -676,9 +701,9 @@ button.action-btn:active {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #D8CFB9;
+    background: var(--desk);
     border-radius: 6px;
-    color: #3A4A42;
+    color: var(--shelf-ink);
     font-weight: 700;
     font-size: 1.2rem;
 }
@@ -689,7 +714,7 @@ button.action-btn:active {
     flex-direction: column;
     align-items: center;
     gap: 0.3rem;
-    color: #3A4A42;
+    color: var(--shelf-ink);
     font-weight: 700;
     font-size: 1.1rem;
 }
@@ -697,7 +722,7 @@ button.action-btn:active {
 .shelf-exit i {
     width: 32px;
     height: 22px;
-    background: #1F7A6B;
+    background: var(--point-coral);
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
@@ -705,13 +730,13 @@ button.action-btn:active {
     margin-top: 0.75rem;
     text-align: center;
     font-weight: 700;
-    color: #3A4A42;
+    color: var(--shelf-ink);
 }
 
 
 .card-camera-btn:hover {
     background: var(--main-mint);
-    color: #ffffff;
+    color: var(--on-main);
 }
 
 .card-camera-btn svg {
@@ -729,8 +754,7 @@ button.action-btn:active {
 .site-footer {
     width: 100%;
     padding: 1.5rem;
-    background-color: #B79496;
-    /* #793747과 #F5F0E5의 중간색 */
+    background-color: var(--footer-bg);
     color: var(--text-dark);
     display: flex;
     flex-direction: column;
@@ -766,12 +790,12 @@ button.action-btn:active {
     padding: 1.5rem;
     background-color: var(--card-white);
     color: var(--text-dark);
-    border: 1px solid #DCD2C2;
+    border: 1px solid var(--line);
     border-radius: var(--radius-large);
 }
 
 .info-dialog::backdrop {
-    background: rgba(40, 42, 39, 0.5);
+    background: var(--scrim);
 }
 
 .info-dialog h2 {
@@ -793,7 +817,7 @@ button.action-btn:active {
     margin: 1.25rem 0 0 auto;
     padding: 0.5rem 1.5rem;
     background: var(--main-mint);
-    color: #fff;
+    color: var(--on-main);
     border: none;
     border-radius: 0.5rem;
     font-size: 1rem;
@@ -892,7 +916,7 @@ button.action-btn:active {
     height: 1.8rem;
     border-radius: 50%;
     background: var(--main-mint);
-    color: #fff;
+    color: var(--on-main);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -909,7 +933,7 @@ button.action-btn:active {
     border: none;
     border-radius: var(--radius-large);
     background: var(--main-mint);
-    color: #fff;
+    color: var(--on-main);
     font-size: 1.4rem;
     font-weight: 700;
     cursor: pointer;
@@ -923,7 +947,7 @@ button.action-btn:active {
 
 /* 스켈레톤 */
 .skeleton {
-    background: linear-gradient(90deg, #e8e2d4 25%, #f3eee2 50%, #e8e2d4 75%);
+    background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%);
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.2s infinite linear;
     border-radius: 0.4rem;
@@ -1051,9 +1075,56 @@ button.action-btn:active {
     height: 3rem;
     border: none;
     border-radius: 50%;
-    background: #343833;
-    color: #fff;
+    background: var(--btn-dark);
+    color: var(--card-white);
     font-size: 1.3rem;
     cursor: pointer;
     z-index: 10011;
+}
+
+/* 색상 테마 선택 */
+.theme-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.theme-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border: 0.125rem solid var(--line);
+    border-radius: 2rem;
+    background: var(--card-white);
+    color: var(--text-dark);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.theme-chip.active {
+    border-color: var(--main-mint);
+}
+
+.theme-chip i {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--chip);
+    border: 1px solid var(--line);
+}
+
+.theme-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1rem;
+}
+
+.theme-custom input {
+    width: 3rem;
+    height: 2rem;
+    border: none;
+    background: none;
+    cursor: pointer;
 }
